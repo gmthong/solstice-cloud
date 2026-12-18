@@ -16,3 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash check.sh
+  build:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t site:${{ github.sha }} .
+      - run: docker run -d -p 8080:80 site:${{ github.sha }}
+      - shell: bash
+        run: curl -fs --retry 5 --retry-connrefused http://localhost:8080 | grep -q "Thong"
